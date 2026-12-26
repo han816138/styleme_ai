@@ -6,7 +6,7 @@
 
 ## 做介面前先讀
 
-先讀 [docs/shared/design.md](docs/shared/design.md)（共用介面規格，正本在 ActivityGames 的同一路徑，不要在這裡改）。
+先讀 `docs/shared/design.md`（共用介面規格，正本在私有 repo ActivityGames 的同一路徑）。這份只放在本機，不提交到這個公開 repo；找不到時告訴使用者。
 
 - 外觀（色票、字級、768px 雙欄、最寬 1120px）照 [docs/02-UX-UI.md](docs/02-UX-UI.md)。
 - 觸控、對比、狀態、等待、動畫、表單，以及規格包沒寫的地方，照 design.md。

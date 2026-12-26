@@ -70,7 +70,7 @@
 
 ## 共用介面規格 design.md 的試用結果
 
-分工：外觀照 `docs/02-UX-UI.md`，其餘照 [docs/shared/design.md](docs/shared/design.md) 1.0 版。
+分工：外觀照 `docs/02-UX-UI.md`，其餘照 `docs/shared/design.md` 1.0 版（只在本機，不公開）。
 
 ### 它抓到並已修正的問題
 

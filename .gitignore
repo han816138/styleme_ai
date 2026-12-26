@@ -10,3 +10,6 @@ next-env.d.ts
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# 共用介面規格含其他專案資訊，只放本機，不進公開 repo
+docs/shared/
