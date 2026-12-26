@@ -32,11 +32,19 @@ describe("提示詞（AT-28）", () => {
     expect(buildPrompt({ ...DEFAULT_PREFERENCES, budget: "closet_first" })).toContain("不要估價");
   });
 
+  it("三套都要求做成走秀動畫，並寫明一次只能一支或不能做影片時怎麼辦", () => {
+    const text = buildPrompt(DEFAULT_PREFERENCES);
+    for (const part of ["三套都做成走秀動畫", "一套一支，不要漏掉任何一套", "回覆「繼續」", "每套一張走秀定格圖", "走秀分鏡"]) {
+      expect(text).toContain(part);
+    }
+    expect(text).not.toContain("哪一套"); // 不再要求使用者先選
+  });
+
   it("固定包含照片條件與安全規則", () => {
     const text = buildPrompt(DEFAULT_PREFERENCES);
     for (const rule of [
-      "照片中的人已成年", "如果無法確定照片中的人已成年，請不要生成圖片", "體型、姿勢和背景都維持原樣",
-      "不要泳裝、內衣或暴露的款式", "AI 示意圖，不代表實際合身度", "不要假裝已經生成",
+      "照片中的人已成年", "如果無法確定照片中的人已成年，請不要生成影片或圖片", "臉、髮型、膚色和體型都維持和照片一樣",
+      "不要泳裝、內衣或暴露的款式", "AI 示意動畫，不代表實際合身度", "不要假裝已經生成",
       "不要評論身材", "體重", "不要編造品牌", "不是個人色彩診斷",
     ]) expect(text).toContain(rule);
   });

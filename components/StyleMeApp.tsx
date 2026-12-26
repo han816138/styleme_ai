@@ -140,7 +140,7 @@ export function StyleMeApp({ status, hero }: { status: StatusResponse; hero: Rea
             <p>
               {live
                 ? "上傳全身照與簡單偏好，取得可實際穿出門的三套搭配建議。"
-                : "選好偏好，拿著提示詞和全身照去問你常用的 AI，得到三套搭配，還能看穿上後的示意圖。"}
+                : "選好偏好，拿著提示詞和全身照去問你常用的 AI，得到三套搭配，還能看自己穿上後的走秀動畫。"}
             </p>
             <div className="hero-actions">
               <button type="button" className="button primary" onClick={edit}>{live ? "開始穿搭分析" : "製作我的提示詞"}</button>
@@ -181,7 +181,7 @@ export function StyleMeApp({ status, hero }: { status: StatusResponse; hero: Rea
             <h2 id="consent-title">提示詞會請 AI 做兩件事</h2>
             <ol>
               <li>看你的照片，給三套搭配、配色和購物搜尋詞。</li>
-              <li>把你選的那一套換到照片上，生成穿上後的示意圖。</li>
+              <li>把三套都換到你身上，各生成一段走秀動畫。</li>
             </ol>
             <label className="consent-check">
               <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />

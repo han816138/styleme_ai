@@ -34,15 +34,15 @@ export function PromptHandoff({ prompt, initiallyCopied }: { prompt: string; ini
                 </a>
               ))}
             </div>
-            <p className="hint">能不能生成圖片、一天幾次，要看你的帳號方案。Claude 只能給文字建議，不能生成照片。</p>
+            <p className="hint">想看動畫請用 Gemini，而且要有 Google AI 付費方案。ChatGPT 可能只能改給圖片，Claude 只能給文字和分鏡。</p>
           </li>
           <li>
             <h2>貼上提示詞，附上全身照</h2>
-            <p>一個人、從頭到腳都入鏡，光線均勻。可以遮住臉，但示意圖也會遮著。</p>
+            <p>一個人、從頭到腳都入鏡，光線均勻。可以遮住臉，但動畫裡也會遮著。</p>
           </li>
           <li>
-            <h2>選一套，看穿上後的樣子</h2>
-            <p>AI 給完三套搭配後，告訴它你想看哪一套。</p>
+            <h2>看三套走秀動畫</h2>
+            <p>AI 會先寫出三套搭配，再一套一套做動畫，每支可能要等幾分鐘。如果只做了一支就停下來，回覆「繼續」。</p>
           </li>
         </ol>
         <div>
@@ -53,7 +53,7 @@ export function PromptHandoff({ prompt, initiallyCopied }: { prompt: string; ini
           <button type="button" className="button secondary" onClick={copyAgain}>再複製一次</button>
           <p role="status" className="hint">{notice}</p>
           <p className="hint">
-            照片會直接交給你選的 AI，依它的隱私政策處理，本站不會收到。示意圖只能看風格和配色，不代表實際合身度，臉也可能有點走樣。
+            照片會直接交給你選的 AI，依它的隱私政策處理，本站不會收到。動畫只能看風格和配色，不代表實際合身度，臉也可能有點走樣。
           </p>
         </div>
       </div>
