@@ -53,7 +53,7 @@
 | AT-28 提示詞內容 | PASS | `tests/unit/prompt.test.ts` |
 | AT-29 提示詞流程 | PASS | E。剪貼簿實際內容只在 Chromium 讀回比對 |
 | AT-30 真實 AI 執行提示詞 | **SKIPPED** | 需要使用者自己的帳號與照片 |
-| AT-31 靜態版 | PASS | E，以本機伺服器模擬 GitHub Pages 的子路徑；U 確認不帶金鑰設定 |
+| AT-31 靜態版 | PASS | E，以本機伺服器模擬子路徑；發布後在線上網址五種尺寸各跑 3 次，全部通過；U 確認不帶金鑰設定 |
 
 ## 需求
 

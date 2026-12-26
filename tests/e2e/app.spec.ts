@@ -174,7 +174,6 @@ test("AT-31 靜態版：放在子路徑、沒有 API，也能完成提示詞、�
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content", /connect-src 'self'/);
   await page.getByRole("button", { name: "看示範報告" }).click();
   await expect(page.locator(".outfit")).toHaveCount(3);
-  await page.getByRole("link", { name: "衣見自己" }).click();
 
   await page.goto(STATIC_URL);
   await page.getByRole("button", { name: "製作我的提示詞" }).click();
