@@ -1,0 +1,88 @@
+{
+  "mode": "demo",
+  "reportId": "8d100cd9-6157-4ee1-b7e9-b161d59a9198",
+  "createdAt": "2026-12-26T00:00:00Z",
+  "reportData": {
+    "status": "complete",
+    "photoQuality": {
+      "status": "limited",
+      "issues": ["這是固定示範情境，沒有任何真實圖片被分析。"],
+      "retakeTips": ["正式分析可提供光線均勻、能觀看完整衣物的單人照片，也可遮臉。"]
+    },
+    "summary": "【示範報告】假設想在秋冬通勤穿得舒適、簡約又整齊，優先從已有的素色上衣、直筒褲和外套開始。不必為了改變風格一次買齊所有衣物。",
+    "observations": [
+      "示範情境假設衣櫃已有素色上衣及深色下身，能作為容易重複搭配的基礎。",
+      "示範情境假設偏好好活動的衣物與平底鞋，適合從簡單的層次穿法開始。"
+    ],
+    "adjustments": [
+      "在舒適前提下，選擇能看見腰部搭配線條的上衣長度，或試著扎入上衣前側。",
+      "用上衣與外套的材質差異形成層次，並將配件控制在一至兩項。",
+      "選好走的平底鞋和直筒下身，使通勤搭配更容易反覆穿著。"
+    ],
+    "styleFramework": {
+      "primary": "undetermined",
+      "confidence": "low",
+      "rationale": ["沒有真實照片，無法提供個人化分類。", "直線、波浪與自然皆可作為服裝剪裁試穿方向。"],
+      "limitations": "骨架類型是穿搭參考框架，而非科學診斷；示範不能代表任何人的身形。"
+    },
+    "palette": [
+      {"colorName":"奶油白","hex":"#F4ECDB","use":"base","rationale":"可作為簡單上衣色，與深色下身搭配。"},
+      {"colorName":"深藍","hex":"#28394E","use":"main","rationale":"適合直筒褲或外套，日常通勤容易重複使用。"},
+      {"colorName":"暖灰","hex":"#A69E93","use":"base","rationale":"作為外套色能柔和深色搭配。"},
+      {"colorName":"橄欖綠","hex":"#68715B","use":"accent","rationale":"小面積配件可為中性色增加變化。"}
+    ],
+    "outfits": [
+      {
+        "title":"通勤俐落",
+        "occasion":"辦公室或日常通勤",
+        "style":"簡約經典",
+        "items":[
+          {"category":"top","name":"素色針織上衣","color":"奶油白","cutOrMaterial":"柔軟、適中版型","wearingTip":"若舒適，可將前側輕扎入下身。"},
+          {"category":"bottom","name":"直筒長褲","color":"深藍","cutOrMaterial":"彈性布料、直筒","wearingTip":"選活動方便且褲腳不拖地的長度。"},
+          {"category":"outer","name":"輕量外套","color":"暖灰","cutOrMaterial":"適中剪裁，不需過度厚重","wearingTip":"依溫度開襟或扣上。"},
+          {"category":"shoes","name":"舒適平底鞋","color":"深藍或黑","cutOrMaterial":"鞋底穩定","wearingTip":"依腳感選可步行的款式。"},
+          {"category":"accessory","name":"托特包","color":"深色","cutOrMaterial":"輕量材質","wearingTip":"選現有可裝通勤用品的包。"}
+        ],
+        "stylingTips":["內外層以兩個主要顏色為主。","外套可按室內溫度取下。"],
+        "rationale":"服裝結構清楚，同時保留工作與步行所需的舒適度。",
+        "alternative":"現有素色棉 T 可取代針織上衣。"
+      },
+      {
+        "title":"日系輕鬆層次",
+        "occasion":"較輕鬆的工作日與午間外出",
+        "style":"日系休閒",
+        "items":[
+          {"category":"top","name":"棉質襯衫","color":"奶油白","cutOrMaterial":"略寬鬆、棉質","wearingTip":"可將袖口依喜好折一折。"},
+          {"category":"bottom","name":"寬直筒褲","color":"暖灰","cutOrMaterial":"垂墜布料、寬直筒","wearingTip":"保持腳步活動空間。"},
+          {"category":"outer","name":"針織開襟衫","color":"橄欖綠","cutOrMaterial":"柔軟材質","wearingTip":"當作可隨時脫下的薄外套。"},
+          {"category":"shoes","name":"乾淨球鞋","color":"奶油白","cutOrMaterial":"透氣舒適","wearingTip":"選平時走路習慣的鞋。"},
+          {"category":"accessory","name":"簡單帆布包","color":"深藍","cutOrMaterial":"耐用帆布","wearingTip":"搭配現有包款即可。"}
+        ],
+        "stylingTips":["讓襯衫和開襟衫長度略有變化。","以橄欖綠做少量視覺重點。"],
+        "rationale":"較柔和的布料和層次讓整套更休閒，仍保持配色一致。",
+        "alternative":"現有帽衫或素色薄針織都可代替開襟衫。"
+      },
+      {
+        "title":"一件式簡便搭配",
+        "occasion":"想減少選衣時間的通勤日",
+        "style":"簡約優雅",
+        "items":[
+          {"category":"onepiece","name":"簡約中長洋裝","color":"深藍","cutOrMaterial":"不緊勒、可活動的中長版","wearingTip":"依個人習慣選裙長，若不喜歡裙裝可改下方替代方案。"},
+          {"category":"outer","name":"短版或及臀開襟外套","color":"暖灰","cutOrMaterial":"柔軟、不限制活動","wearingTip":"選衣櫃已有外套作保暖層。"},
+          {"category":"shoes","name":"便於步行的平底鞋","color":"黑色","cutOrMaterial":"舒適鞋底","wearingTip":"可搭保暖襪。"},
+          {"category":"accessory","name":"小面積圍巾","color":"橄欖綠","cutOrMaterial":"柔軟、不刺激皮膚","wearingTip":"可依室內溫度拿下。"}
+        ],
+        "stylingTips":["讓深藍成為主要色，外套和配件少量點綴。","選一件穿脫方便的主單品。"],
+        "rationale":"簡化上衣與下身選擇，可在行程忙碌時快速完成搭配。",
+        "alternative":"不喜歡洋裝時，改用同色系上衣加舒適直筒褲。"
+      }
+    ],
+    "shoppingList": [
+      {"name":"素色針織上衣","preferredCut":"適中、好活動","colorOrMaterial":"奶油白、柔軟針織","purpose":"做多套搭配的基礎層。","searchTerm":"奶油白 素色 針織 適中版型","priceRangeNtd":null,"closetAlternative":"衣櫃現有素色棉 T。"},
+      {"name":"深色直筒褲","preferredCut":"直筒、不勒腰","colorOrMaterial":"深藍、彈性布料","purpose":"通勤時容易與外套搭配。","searchTerm":"深藍 彈性 直筒 通勤長褲","priceRangeNtd":null,"closetAlternative":"已有深色長褲。"},
+      {"name":"針織開襟衫","preferredCut":"可穿脫的薄外套","colorOrMaterial":"暖灰或橄欖綠","purpose":"調整溫度與服裝層次。","searchTerm":"暖灰 輕薄 針織 開襟 外套","priceRangeNtd":null,"closetAlternative":"現有薄外套。"}
+    ],
+    "limitations":["固定示範，不代表任何真實照片的分析。","色彩只作服裝搭配示例，不是個人色彩季型判定。","購物詞只作衣櫃檢查或搜尋參考，沒有實時價格。"],
+    "nextSteps":["先看看衣櫃是否有近似的上衣、褲子與外套。","挑一套最符合日常需求的搭配試穿，按舒適度調整。"]
+  }
+}

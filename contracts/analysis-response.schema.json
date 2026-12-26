@@ -1,0 +1,757 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StyleMe Analysis response v1.0",
+  "$defs": {
+    "PhotoQuality": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "usable",
+            "limited",
+            "insufficient"
+          ]
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "retakeTips": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "issues",
+        "retakeTips"
+      ],
+      "additionalProperties": false
+    },
+    "Framework": {
+      "type": "object",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "enum": [
+            "straight",
+            "wave",
+            "natural",
+            "mixed",
+            "undetermined"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "low",
+            "medium"
+          ]
+        },
+        "rationale": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "limitations": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "primary",
+        "confidence",
+        "rationale",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "primary": {
+                "type": "string",
+                "enum": [
+                  "mixed",
+                  "undetermined"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "confidence": {
+                "const": "low"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Color": {
+      "type": "object",
+      "properties": {
+        "colorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24,
+          "pattern": "\\S"
+        },
+        "hex": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "use": {
+          "type": "string",
+          "enum": [
+            "main",
+            "base",
+            "accent",
+            "accessory"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "colorName",
+        "hex",
+        "use",
+        "rationale"
+      ],
+      "additionalProperties": false
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom",
+            "onepiece",
+            "outer",
+            "shoes",
+            "accessory"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "pattern": "\\S"
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "\\S"
+        },
+        "cutOrMaterial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "wearingTip": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "category",
+        "name",
+        "color",
+        "cutOrMaterial",
+        "wearingTip"
+      ],
+      "additionalProperties": false
+    },
+    "Outfit": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "pattern": "\\S"
+        },
+        "occasion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "\\S"
+        },
+        "style": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "\\S"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "minItems": 3,
+          "maxItems": 5
+        },
+        "stylingTips": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220,
+          "pattern": "\\S"
+        },
+        "alternative": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "title",
+        "occasion",
+        "style",
+        "items",
+        "stylingTips",
+        "rationale",
+        "alternative"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "properties": {
+            "items": {
+              "contains": {
+                "properties": {
+                  "category": {
+                    "const": "shoes"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "items": {
+              "contains": {
+                "properties": {
+                  "category": {
+                    "const": "accessory"
+                  }
+                }
+              },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "items": {
+              "contains": {
+                "properties": {
+                  "category": {
+                    "const": "top"
+                  }
+                }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "items": {
+              "contains": {
+                "properties": {
+                  "category": {
+                    "const": "bottom"
+                  }
+                }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "items": {
+              "contains": {
+                "properties": {
+                  "category": {
+                    "const": "onepiece"
+                  }
+                }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "properties": {
+            "items": {
+              "contains": {
+                "properties": {
+                  "category": {
+                    "const": "outer"
+                  }
+                }
+              },
+              "minContains": 0,
+              "maxContains": 1
+            }
+          }
+        },
+        {
+          "oneOf": [
+            {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "category": {
+                            "const": "top"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "contains": {
+                        "properties": {
+                          "category": {
+                            "const": "bottom"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "contains": {
+                          "properties": {
+                            "category": {
+                              "const": "onepiece"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "properties": {
+                "items": {
+                  "allOf": [
+                    {
+                      "contains": {
+                        "properties": {
+                          "category": {
+                            "const": "onepiece"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "not": {
+                        "contains": {
+                          "properties": {
+                            "category": {
+                              "type": "string",
+                              "enum": [
+                                "top",
+                                "bottom"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "PriceRange": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "ShoppingItem": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "pattern": "\\S"
+        },
+        "preferredCut": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "pattern": "\\S"
+        },
+        "colorOrMaterial": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "searchTerm": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "\\S"
+        },
+        "priceRangeNtd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PriceRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "closetAlternative": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "name",
+        "preferredCut",
+        "colorOrMaterial",
+        "purpose",
+        "searchTerm",
+        "priceRangeNtd",
+        "closetAlternative"
+      ],
+      "additionalProperties": false
+    },
+    "CompleteReport": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "complete"
+        },
+        "photoQuality": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/PhotoQuality"
+            },
+            {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "usable",
+                    "limited"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360,
+          "pattern": "\\S"
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180,
+            "pattern": "\\S"
+          },
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "adjustments": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180,
+            "pattern": "\\S"
+          },
+          "minItems": 2,
+          "maxItems": 5,
+          "uniqueItems": true
+        },
+        "styleFramework": {
+          "$ref": "#/$defs/Framework"
+        },
+        "palette": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Color"
+          },
+          "minItems": 3,
+          "maxItems": 5
+        },
+        "outfits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Outfit"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "shoppingList": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShoppingItem"
+          },
+          "minItems": 3,
+          "maxItems": 6
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "nextSteps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160,
+            "pattern": "\\S"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "status",
+        "photoQuality",
+        "summary",
+        "observations",
+        "adjustments",
+        "styleFramework",
+        "palette",
+        "outfits",
+        "shoppingList",
+        "limitations",
+        "nextSteps"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "photoQuality": {
+                "properties": {
+                  "status": {
+                    "const": "limited"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "photoQuality": {
+                "properties": {
+                  "issues": {
+                    "minItems": 1
+                  }
+                }
+              },
+              "styleFramework": {
+                "properties": {
+                  "confidence": {
+                    "const": "low"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NeedsPhotoReport": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "needs_better_photo"
+        },
+        "photoQuality": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/PhotoQuality"
+            },
+            {
+              "properties": {
+                "status": {
+                  "const": "insufficient"
+                },
+                "issues": {
+                  "minItems": 1
+                },
+                "retakeTips": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "photoQuality"
+      ],
+      "additionalProperties": false
+    },
+    "ReportData": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/CompleteReport"
+        },
+        {
+          "$ref": "#/$defs/NeedsPhotoReport"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "mode": {
+      "type": "string",
+      "enum": [
+        "demo",
+        "live"
+      ]
+    },
+    "reportId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reportData": {
+      "$ref": "#/$defs/ReportData"
+    }
+  },
+  "required": [
+    "mode",
+    "reportId",
+    "createdAt",
+    "reportData"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "demo"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "reportData": {
+            "$ref": "#/$defs/CompleteReport"
+          }
+        }
+      }
+    }
+  ]
+}

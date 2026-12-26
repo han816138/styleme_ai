@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StyleMe Preferences v1.0",
+  "description": "JSON string in multipart preferences. All fields required; explicit no_preference represents a skipped selection.",
+  "type": "object",
+  "properties": {
+    "occasion": {
+      "type": "string",
+      "enum": [
+        "daily",
+        "work",
+        "date",
+        "formal",
+        "travel",
+        "no_preference"
+      ]
+    },
+    "styles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "minimal",
+          "japanese",
+          "korean",
+          "elegant",
+          "street",
+          "classic",
+          "sporty",
+          "creative",
+          "no_preference"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "fit": {
+      "type": "string",
+      "enum": [
+        "relaxed",
+        "regular",
+        "structured",
+        "no_preference"
+      ]
+    },
+    "season": {
+      "type": "string",
+      "enum": [
+        "spring_summer",
+        "autumn_winter",
+        "all_season",
+        "no_preference"
+      ]
+    },
+    "budget": {
+      "type": "string",
+      "enum": [
+        "closet_first",
+        "under_1500",
+        "1500_3000",
+        "3000_6000",
+        "above_6000",
+        "no_preference"
+      ]
+    },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "comfort",
+          "polish",
+          "color",
+          "balance",
+          "explore",
+          "no_preference"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true
+    },
+    "notes": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 200
+    }
+  },
+  "required": [
+    "occasion",
+    "styles",
+    "fit",
+    "season",
+    "budget",
+    "goals",
+    "notes"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "styles": {
+            "contains": {
+              "const": "no_preference"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "styles": {
+            "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "goals": {
+            "contains": {
+              "const": "no_preference"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "goals": {
+            "maxItems": 1
+          }
+        }
+      }
+    }
+  ]
+}

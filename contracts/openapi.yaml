@@ -1,0 +1,126 @@
+openapi: 3.1.0
+info:
+  title: StyleMe AI MVP
+  version: 1.0.0
+  description: Private MVP; no persistent photo/report storage. All responses must include Cache-Control no-store.
+servers:
+  - url: /
+paths:
+  /api/status:
+    get:
+      operationId: getStatus
+      summary: Public service mode and consent disclosure
+      responses:
+        '200':
+          description: Mode information only, no secret
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [mode, configured, providerName, providerPrivacyUrl, consentPolicyVersion]
+                properties:
+                  mode:
+                    type: string
+                    enum: [demo, live, unavailable]
+                  configured: {type: boolean}
+                  providerName: {type: [string, 'null']}
+                  providerPrivacyUrl: {type: [string, 'null'], format: uri}
+                  consentPolicyVersion: {type: string, const: v1.0}
+                allOf:
+                  - if: {properties: {mode: {const: live}}}
+                    then:
+                      properties:
+                        configured: {const: true}
+                        providerName: {type: string, minLength: 1}
+                        providerPrivacyUrl: {type: string, format: uri}
+                    else:
+                      properties:
+                        configured: {const: false}
+                        providerName: {type: 'null'}
+                        providerPrivacyUrl: {type: 'null'}
+        '500': {$ref: '#/components/responses/Error'}
+  /api/demo:
+    get:
+      operationId: getDemoReport
+      summary: Known fixed example; no AI or photo
+      responses:
+        '200':
+          description: Clearly labeled demo report
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './analysis-response.schema.json'
+                  - properties:
+                      mode: {const: demo}
+        '500': {$ref: '#/components/responses/Error'}
+  /api/analyze:
+    post:
+      operationId: analyzePhoto
+      summary: Live image analysis only
+      description: Requires server live configuration, same-origin request, explicit consent and policy version. Maximum photo bytes 4194304, total body bytes 5242880. preferences is serialized JSON following analysis-request.schema.json. Only one static decoded JPEG/PNG/WebP. No automatic demo fallback.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo, preferences, consent, consentPolicyVersion]
+              additionalProperties: false
+              properties:
+                photo: {type: string, format: binary, description: 'Normalized JPEG/PNG/WebP, one file'}
+                preferences:
+                  type: string
+                  description: 'Serialized preferences JSON. Validate decoded value against analysis-request.schema.json.'
+                  contentMediaType: application/json
+                  contentSchema:
+                    $ref: './analysis-request.schema.json'
+                consent: {type: string, const: 'true'}
+                consentPolicyVersion: {type: string, const: 'v1.0'}
+      responses:
+        '200':
+          description: Complete live report or needs_better_photo with guidance
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: './analysis-response.schema.json'
+                  - properties:
+                      mode: {const: live}
+        '400': {$ref: '#/components/responses/Error'}
+        '413': {$ref: '#/components/responses/Error'}
+        '415': {$ref: '#/components/responses/Error'}
+        '429':
+          description: Rate or concurrency limit
+          headers:
+            Cache-Control:
+              schema: {type: string, const: no-store}
+            Retry-After:
+              schema: {type: integer, minimum: 0}
+          content:
+            application/json:
+              schema: {$ref: './error-response.schema.json'}
+        '500': {$ref: '#/components/responses/Error'}
+        '502': {$ref: '#/components/responses/Error'}
+        '503': {$ref: '#/components/responses/Error'}
+        '504': {$ref: '#/components/responses/Error'}
+components:
+  responses:
+    Error:
+      description: Safe localized error
+      headers:
+        Cache-Control:
+          schema: {type: string, const: no-store}
+      content:
+        application/json:
+          schema: {$ref: './error-response.schema.json'}
