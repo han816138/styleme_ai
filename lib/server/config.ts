@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { CONSENT_POLICY_VERSION, type StatusResponse } from "@/lib/shared/contracts";
 
 export interface LiveConfig {
@@ -29,7 +30,7 @@ function isAllowedBaseUrl(value: string): boolean {
 }
 
 export function getConfig(env: Record<string, string | undefined> = process.env): AppConfig {
-  if (env.APP_MODE?.trim() !== "live") return { mode: "demo" };
+  if (env.STATIC_EXPORT === "1" || env.APP_MODE?.trim() !== "live") return { mode: "demo" };
 
   const apiKey = env.OPENAI_API_KEY?.trim();
   const model = env.OPENAI_MODEL?.trim();
@@ -58,4 +59,10 @@ export function getStatus(): StatusResponse {
     providerPrivacyUrl: live?.providerPrivacyUrl ?? null,
     consentPolicyVersion: CONSENT_POLICY_VERSION,
   };
+}
+
+/** 頁面用：伺服器版每次請求都重讀設定；靜態版在建置時就固定。 */
+export async function getPageStatus(): Promise<StatusResponse> {
+  if (process.env.STATIC_EXPORT !== "1") await connection();
+  return getStatus();
 }

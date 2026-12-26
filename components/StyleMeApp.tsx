@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import demoReport from "@/examples/analysis-response.json";
 import { copyText } from "@/lib/client/copy";
 import type { ClientPhoto } from "@/lib/client/image-normalize";
 import type { AnalysisResponse, ErrorResponse, NeedsPhotoReport, StatusResponse } from "@/lib/shared/contracts";
@@ -90,7 +92,7 @@ export function StyleMeApp({ status, hero }: { status: StatusResponse; hero: Rea
   }
 
   function showDemo() {
-    void request("/api/demo", {}, showDemo);
+    stop({ name: "result", response: demoReport as AnalysisResponse });
   }
 
   async function makePrompt() {
@@ -160,7 +162,7 @@ export function StyleMeApp({ status, hero }: { status: StatusResponse; hero: Rea
             <li>站在光線均勻的地方，別讓包包或家具擋住衣服。</li>
             <li>可以遮住臉，坐著或使用輔具也可以。</li>
           </ul>
-          <p>拍得不完整也能試，看不清楚時{live ? "我們" : " AI "}會告訴你怎麼補拍。<a href="/privacy">了解照片如何使用</a></p>
+          <p>拍得不完整也能試，看不清楚時{live ? "我們" : " AI "}會告訴你怎麼補拍。<Link href="/privacy">了解照片如何使用</Link></p>
         </section>
       </>
     );
@@ -185,7 +187,7 @@ export function StyleMeApp({ status, hero }: { status: StatusResponse; hero: Rea
               <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
               <span>我要用的照片，照片中的人已成年，而且是我本人，或已同意我這樣使用。</span>
             </label>
-            <p className="hint">照片在下一步直接交給你選的 AI，不用傳到這裡。<a href="/privacy" target="_blank">完整隱私說明</a></p>
+            <p className="hint">照片在下一步直接交給你選的 AI，不用傳到這裡。<Link href="/privacy" target="_blank">完整隱私說明</Link></p>
           </section>
         </div>
         <div className="end-actions">{demoButton("secondary")}{clearButton}</div>
@@ -226,7 +228,7 @@ export function StyleMeApp({ status, hero }: { status: StatusResponse; hero: Rea
               </label>
               <p className="hint">
                 {!photo && "選好照片後才能勾選。"}
-                <a href="/privacy" target="_blank">完整隱私說明</a>（版本 {status.consentPolicyVersion}）
+                <Link href="/privacy" target="_blank">完整隱私說明</Link>（版本 {status.consentPolicyVersion}）
               </p>
             </section>
             <div className="end-actions">{clearButton}</div>

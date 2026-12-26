@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getStatus } from "@/lib/server/config";
+import { getPageStatus } from "@/lib/server/config";
 
-export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "隱私說明｜衣見自己 StyleMe AI" };
 
-export default function Privacy() {
-  const status = getStatus();
+export default async function Privacy() {
+  const isStatic = process.env.STATIC_EXPORT === "1";
+  const status = await getPageStatus();
   return (
     <main className="prose">
       <h1>隱私說明</h1>
-      <p className="hint">版本 {status.consentPolicyVersion}。這是私人測試版的資料處理說明，不是正式隱私權政策。</p>
+      <p className="hint">版本 {status.consentPolicyVersion}。這是測試版的資料處理說明，不是正式隱私權政策。</p>
 
       <h2>目前的服務模式</h2>
       {status.mode === "live" ? (
@@ -44,7 +44,13 @@ export default function Privacy() {
       )}
 
       <h2>我們不保存什麼</h2>
-      <p>本站沒有資料庫，不保存照片、偏好或報告，也沒有使用追蹤或廣告工具。伺服器紀錄只有隨機編號、結果代碼與花費時間。</p>
+      <p>本站沒有資料庫，不保存照片、偏好或報告，也沒有使用追蹤或廣告工具。{!isStatic && "伺服器紀錄只有隨機編號、結果代碼與花費時間。"}</p>
+      {isStatic && (
+        <p>
+          本站放在 GitHub Pages。你造訪時，GitHub 可能會記錄 IP 位址等連線資料，請看
+          <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noreferrer">GitHub 隱私聲明</a>。
+        </p>
+      )}
       <p>AI 服務可能依自己的政策保留資料。按下「取消等待」或「清除本次資料」，都無法收回 AI 服務已經收到的內容。</p>
 
       <h2>怎麼清除</h2>
@@ -54,7 +60,15 @@ export default function Privacy() {
       <p>本服務供成年人使用。請只上傳自己的照片，或已取得照片中人物同意的照片。</p>
 
       <h2>業者與聯絡方式</h2>
-      <p>目前僅供私人測試，尚未填寫營運者資料；公開上線前會補上。</p>
+      {isStatic ? (
+        <p>
+          這是個人製作的測試專案，不是公司服務。問題或建議請到
+          <a href="https://github.com/han816138/styleme_ai/issues" target="_blank" rel="noreferrer">GitHub 專案頁</a>
+          提出。那裡是公開的，請不要貼上照片或個人資料。
+        </p>
+      ) : (
+        <p>目前僅供私人測試，尚未填寫營運者資料；公開上線前會補上。</p>
+      )}
 
       <p><Link href="/" className="button secondary">回到首頁</Link></p>
     </main>

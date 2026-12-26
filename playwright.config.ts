@@ -2,11 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 export const DEMO_URL = "http://127.0.0.1:3101";
 export const LIVE_URL = "http://127.0.0.1:3102";
+export const STATIC_URL = "http://127.0.0.1:3103/styleme_ai/";
 export const MOCK_URL = "http://127.0.0.1:3199";
 
 const start = (port: number) => `npx next start -H 127.0.0.1 -p ${port}`;
 
-// 執行前需先 npm run build。
+// 執行前需先 npm run build:static，再 npm run build。
 export default defineConfig({
   testDir: "tests/e2e",
   workers: 1, // live 模式同一來源一次只處理一件
@@ -20,6 +21,7 @@ export default defineConfig({
   ],
   webServer: [
     { command: "node tests/e2e/mock-provider.mjs", url: `${MOCK_URL}/control` },
+    { command: "node tests/e2e/static-server.mjs", url: STATIC_URL },
     { command: start(3101), url: DEMO_URL, env: { APP_MODE: "demo" } },
     {
       command: start(3102),

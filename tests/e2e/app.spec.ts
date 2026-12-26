@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { DEMO_URL, LIVE_URL, MOCK_URL } from "../../playwright.config";
+import { DEMO_URL, LIVE_URL, MOCK_URL, STATIC_URL } from "../../playwright.config";
 
 const DEMO_NOTICE = "示範報告｜固定假資料，與你的照片無關";
 
@@ -160,6 +160,38 @@ test("AT-29 區網 http 沒有 Clipboard API 時，仍可用舊方法複製", as
   await page.getByRole("checkbox", { name: /照片中的人已成年/ }).check();
   await page.getByRole("button", { name: "複製提示詞" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "提示詞已複製" })).toBeVisible();
+});
+
+test("AT-31 靜態版：放在子路徑、沒有 API，也能完成提示詞、示範報告與隱私說明", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
+  page.on("response", (response) => { if (response.status() >= 400) problems.push(response.url()); });
+  page.on("request", (request) => {
+    if (!["GET", "HEAD"].includes(request.method()) || !request.url().startsWith(STATIC_URL)) problems.push(request.url());
+  });
+
+  await page.goto(STATIC_URL);
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute("content", /connect-src 'self'/);
+  await page.getByRole("button", { name: "看示範報告" }).click();
+  await expect(page.locator(".outfit")).toHaveCount(3);
+  await page.getByRole("link", { name: "衣見自己" }).click();
+
+  await page.goto(STATIC_URL);
+  await page.getByRole("button", { name: "製作我的提示詞" }).click();
+  await page.getByLabel("韓系").check();
+  await page.getByRole("checkbox", { name: /照片中的人已成年/ }).check();
+  await page.getByRole("button", { name: "複製提示詞" }).click();
+  await expect(page.getByRole("link", { name: "打開 Gemini" })).toBeVisible();
+  await expect(page.getByLabel("提示詞內容")).toHaveValue(/風格：韓系/);
+
+  await page.goto(STATIC_URL);
+  await page.getByRole("link", { name: "了解照片如何使用" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "隱私說明" })).toBeVisible();
+  await expect(page.getByText("本站放在 GitHub Pages")).toBeVisible();
+  await expectNoOverflow(page);
+  await page.getByRole("link", { name: "回到首頁" }).click();
+  await expect(page.getByRole("button", { name: "製作我的提示詞" })).toBeVisible();
+  expect(problems.filter((text) => !text.includes("favicon.ico"))).toEqual([]);
 });
 
 test("AT-12 無法使用剪貼簿時提供可選取文字", async ({ page }) => {

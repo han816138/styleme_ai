@@ -28,6 +28,14 @@ npm run start:lan
 
 這個連線是未加密的 http，同網路的其他裝置也能打開網站，所以只在自己信任的 Wi-Fi 使用，測完就關閉。如果瀏覽器不允許自動複製，網站會顯示可以手動選取的文字。
 
+## 線上靜態版
+
+<https://han816138.github.io/styleme_ai/>
+
+推送到 `main` 後，`.github/workflows/pages.yml` 會測試、建置並發布到 GitHub Pages。靜態版只有提示詞流程與示範報告，沒有 API，也不讀金鑰設定。
+
+本機要輸出同一份檔案：`npm run build:static`，結果在 `out/`。在 Windows 上產生的 `out/` 只供測試，不要直接上傳：Next.js 會存錯部分檔名。
+
 ## 提示詞與站內分析
 
 | | 提示詞（預設，`APP_MODE=demo`） | 站內分析（`APP_MODE=live`，目前隱藏） |

@@ -60,6 +60,7 @@ describe("設定（AT-14）", () => {
   it("預設是 demo，設定齊全才是 live", () => {
     expect(getConfig({}).mode).toBe("demo");
     expect(getConfig(live).mode).toBe("live");
+    expect(getConfig({ ...live, STATIC_EXPORT: "1" }).mode).toBe("demo"); // 靜態版永遠不帶金鑰設定
   });
   it.each(["OPENAI_API_KEY", "OPENAI_MODEL", "AI_PROVIDER_DISPLAY_NAME", "AI_PROVIDER_PRIVACY_URL"])("缺 %s 就是 unavailable", (key) => {
     expect(getConfig({ ...live, [key]: "" }).mode).toBe("unavailable");
