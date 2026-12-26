@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { copyText } from "@/lib/client/copy";
 import type { AnalysisResponse, CompleteReport } from "@/lib/shared/contracts";
 import {
   CATEGORY_LABELS, COLOR_USE_LABELS, CONFIDENCE_LABELS, FRAMEWORK_LABELS, priceText, QUALITY_LABELS,
@@ -19,11 +20,9 @@ export function ReportView({ mode, report, photoUrl }: { mode: AnalysisResponse[
   const { photoQuality, styleFramework: framework } = report;
 
   async function copy(text: string, what: string) {
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await copyText(text)) {
       setNotice(`已複製${what}`);
-    } catch {
-      // 手機用區網 http 連線時沒有 Clipboard API，改讓使用者自行選取。
+    } else {
       setManualText(text);
       setNotice("");
       dialog.current?.showModal();

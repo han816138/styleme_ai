@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "衣見自己 StyleMe AI",
-  description: "上傳全身照與簡單偏好，取得可實際穿出門的三套搭配建議。",
+  description: "選好場合與偏好，產生穿搭提示詞，用你常用的 AI 得到三套搭配。",
   robots: { index: false, follow: false },
 };
 

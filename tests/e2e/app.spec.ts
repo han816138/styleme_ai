@@ -21,6 +21,11 @@ const providerCalls = async (page: Page) => (await (await page.request.get(`${MO
 const submit = (page: Page) => page.getByRole("button", { name: "開始 AI 分析" });
 const consent = (page: Page) => page.getByRole("checkbox", { name: /我已了解並同意/ });
 
+const blockCopy = (page: Page) => page.addInitScript(() => {
+  Object.defineProperty(navigator, "clipboard", { value: undefined });
+  document.execCommand = () => false;
+});
+
 async function expectNoOverflow(page: Page) {
   const [content, viewport] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
   expect(content).toBeLessThanOrEqual(viewport);
@@ -53,7 +58,7 @@ test.beforeEach(async ({ page }) => {
 
 test("AT-01／12／14 示範報告：標示清楚、可下載、可清除、不呼叫 AI", async ({ page }) => {
   await page.goto(DEMO_URL);
-  await expect(page.getByText("目前是示範模式")).toBeVisible();
+  await expect(page.getByText("不會經過本站")).toBeVisible();
   await expectNoOverflow(page);
   await expectTouchTargets(page);
   await page.getByRole("button", { name: "看示範報告" }).click();
@@ -90,19 +95,75 @@ test("AT-01／12／14 示範報告：標示清楚、可下載、可清除、不�
   expect(await providerCalls(page)).toBe(0);
 });
 
-test("AT-14 示範模式可試用表單，但不能送出，示範報告也不顯示該照片", async ({ page }) => {
+test("AT-29 提示詞流程：確認條件、複製、打開 AI，本站不接觸照片", async ({ page, context, browserName }) => {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const sent: string[] = [];
+  page.on("request", (request) => { if (request.method() !== "GET") sent.push(request.url()); });
+
   await page.goto(DEMO_URL);
-  await page.getByRole("button", { name: "試用拍照與偏好表單" }).click();
-  await choosePhoto(page);
-  await expect(submit(page)).toBeDisabled();
-  await expect(page.getByText("目前是示範模式，無法分析照片")).toBeVisible();
-  await page.getByRole("button", { name: "看示範報告" }).click();
-  await expect(page.locator(".outfit")).toHaveCount(3);
-  await expect(page.locator("main img")).toHaveCount(0);
+  await page.getByRole("button", { name: "製作我的提示詞" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "製作我的提示詞" })).toBeFocused();
+  await expect(page.locator("input[type=file]")).toHaveCount(0);
+  const make = page.getByRole("button", { name: "複製提示詞" });
+  await expect(make).toBeDisabled();
+  await expect(page.locator("#blocked-reason")).toHaveText("請先確認照片使用條件");
+  await page.getByLabel("約會聚餐").check();
+  await page.getByLabel("韓系").check();
+  await page.getByLabel("穿著限制或其他需求").fill("需要久站");
+  await page.getByRole("checkbox", { name: /照片中的人已成年/ }).check();
+  await expectNoOverflow(page);
+  await expectTouchTargets(page);
+  await expect(page.locator(".button.primary:visible")).toHaveCount(1);
+  await make.click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "提示詞已複製" })).toBeFocused();
+  await expectNoOverflow(page);
+  await expectTouchTargets(page);
+  await expect(page.locator(".button.primary:visible")).toHaveCount(1);
+  for (const [name, url] of [["Gemini", "https://gemini.google.com/app"], ["ChatGPT", "https://chatgpt.com/"], ["Claude", "https://claude.ai/new"]]) {
+    const link = page.getByRole("link", { name: `打開 ${name}` });
+    await expect(link).toHaveAttribute("href", url); // 偏好不放進網址
+    await expect(link).toHaveAttribute("rel", "noreferrer");
+  }
+  await page.getByText("看提示詞內容").click();
+  const prompt = await page.getByLabel("提示詞內容").inputValue();
+  for (const part of ["約會聚餐", "韓系", "需要久站"]) expect(prompt).toContain(part);
+  if (browserName === "chromium") {
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n")).toBe(prompt);
+  }
+
+  await page.getByRole("button", { name: "修改偏好" }).click();
+  await expect(page.getByLabel("韓系")).toBeChecked();
+  await page.getByRole("button", { name: "清除本次資料" }).click();
+  await page.getByRole("button", { name: "製作我的提示詞" }).click();
+  await expect(page.getByLabel("韓系")).not.toBeChecked();
+  await expect(make).toBeDisabled();
+  expect(sent).toEqual([]);
+  expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+});
+
+test("AT-29 不能自動複製時，直接顯示可選取的提示詞", async ({ page }) => {
+  await blockCopy(page);
+  await page.goto(DEMO_URL);
+  await page.getByRole("button", { name: "製作我的提示詞" }).click();
+  await page.getByRole("checkbox", { name: /照片中的人已成年/ }).check();
+  await page.getByRole("button", { name: "複製提示詞" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "提示詞準備好了" })).toBeFocused();
+  await expect(page.getByLabel("提示詞內容")).toBeVisible();
+  await expect(page.getByText("瀏覽器不允許自動複製")).toBeVisible();
+});
+
+test("AT-29 區網 http 沒有 Clipboard API 時，仍可用舊方法複製", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await page.goto(DEMO_URL);
+  await page.getByRole("button", { name: "製作我的提示詞" }).click();
+  await page.getByRole("checkbox", { name: /照片中的人已成年/ }).check();
+  await page.getByRole("button", { name: "複製提示詞" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "提示詞已複製" })).toBeVisible();
 });
 
 test("AT-12 無法使用剪貼簿時提供可選取文字", async ({ page }) => {
-  await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
+  await blockCopy(page);
   await page.goto(DEMO_URL);
   await page.getByRole("button", { name: "看示範報告" }).click();
   await page.getByRole("button", { name: "複製報告" }).click();
@@ -268,6 +329,14 @@ test("design.md 斷點、橫拿與減少動態", async ({ page, isMobile }) => {
     await openEditor(page);
     await expectNoOverflow(page);
     await choosePhoto(page);
+    await expectNoOverflow(page);
+    await page.goto(DEMO_URL);
+    await expectNoOverflow(page);
+    await page.getByRole("button", { name: "製作我的提示詞" }).click();
+    await expectNoOverflow(page);
+    await page.getByRole("checkbox", { name: /照片中的人已成年/ }).check();
+    await page.getByRole("button", { name: "複製提示詞" }).click();
+    await expect(page.locator(".steps")).toBeVisible();
     await expectNoOverflow(page);
     await page.goto(LIVE_URL);
     await expectNoOverflow(page);
